@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service.impl;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -87,6 +88,31 @@ public class ReservationServiceImpl implements IReservationService {
         Reservation savedReservation = reservationRepository.save(reservation);
         creerContratAssocie(requestDTO, savedReservation);
         return reservationMapper.toDTO(savedReservation);
+    }
+
+    /**
+     * Réservations d'un client pour un véhicule dont la date de fin est comprise
+     * entre deux dates, triées par date de fin décroissante (requête dérivée A.2).
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> rechercherParClientEtVehicule(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin) {
+        if (clientId == null || vehiculeId == null) {
+            throw new IllegalArgumentException("Les identifiants du client et du véhicule sont obligatoires");
+        }
+        if (dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException("Les deux dates de la période sont obligatoires");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
+        }
+        return reservationRepository
+                .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateDebut, dateFin)
+                .stream()
+                .map(reservationMapper::toDTO)
+                .toList();
     }
 
     private Reservation construireReservation(ReservationWithContratRequestDTO requestDTO) {

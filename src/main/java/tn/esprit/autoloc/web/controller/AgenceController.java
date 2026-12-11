@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.web.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -10,13 +11,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.dto.AgenceResponseDTO;
+import tn.esprit.autoloc.dto.ChiffreAffairesProjection;
 import tn.esprit.autoloc.service.IAgenceService;
 
 /**
@@ -48,6 +53,28 @@ public class AgenceController {
     @PutMapping("/{id}")
     public AgenceResponseDTO update(@PathVariable Long id, @Valid @RequestBody AgenceRequestDTO dto) {
         return agenceService.update(id, dto);
+    }
+
+    /**
+     * Partie A.3 : agences ayant un contrat dont le montant dépasse un seuil.
+     */
+    @GetMapping("/contrats-montant-superieur")
+    @Operation(summary = "Agences avec un contrat au-dessus d'un montant",
+            description = "Retourne distinctement les agences possédant au moins un contrat dont le montant total est supérieur au seuil.")
+    public List<AgenceResponseDTO> findAgencesContratMontantSuperieur(
+            @Parameter(description = "Montant total minimal", example = "200")
+            @RequestParam BigDecimal montant) {
+        return agenceService.findAgencesContratMontantSuperieur(montant);
+    }
+
+    /**
+     * Partie B.2 : chiffre d'affaires par agence.
+     */
+    @GetMapping("/chiffre-affaires")
+    @Operation(summary = "Chiffre d'affaires par agence",
+            description = "Agrège en base la somme des montants des contrats pour chaque agence.")
+    public List<ChiffreAffairesProjection> chiffreAffairesParAgence() {
+        return agenceService.chiffreAffairesParAgence();
     }
 
     @DeleteMapping("/{id}")

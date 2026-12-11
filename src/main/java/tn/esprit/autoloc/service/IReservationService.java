@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import tn.esprit.autoloc.dto.ReservationRequestDTO;
@@ -21,4 +22,8 @@ public interface IReservationService {
     ReservationResponseDTO affecterReservationAClient(Long idReservation, String nom, String prenom);
 
     ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO);
+
+    /** Réservations d'un client et d'un véhicule sur une période (partie A.2). */
+    List<ReservationResponseDTO> rechercherParClientEtVehicule(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin);
 }

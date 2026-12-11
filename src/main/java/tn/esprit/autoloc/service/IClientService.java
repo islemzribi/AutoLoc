@@ -4,6 +4,7 @@ import java.util.List;
 
 import tn.esprit.autoloc.dto.ClientRequestDTO;
 import tn.esprit.autoloc.dto.ClientResponseDTO;
+import tn.esprit.autoloc.dto.TopClientProjection;
 
 public interface IClientService {
 
@@ -16,4 +17,7 @@ public interface IClientService {
     ClientResponseDTO update(Long id, ClientRequestDTO dto);
 
     void deleteById(Long id);
+
+    /** Top 5 des clients par nombre de réservations (partie B.4). */
+    List<TopClientProjection> top5ClientsParReservations();
 }

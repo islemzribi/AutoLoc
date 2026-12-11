@@ -5,8 +5,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ContratDTO;
+import tn.esprit.autoloc.dto.ContratEcheanceDTO;
 import tn.esprit.autoloc.dto.ContratRequestDTO;
 import tn.esprit.autoloc.dto.ContratResponseDTO;
 
@@ -43,6 +46,27 @@ public class ContratMapper {
                 .valide(contrat.isValide())
                 .reservationId(contrat.getReservation() != null ? contrat.getReservation().getIdReservation() : null)
                 .paiementIds(paiementIds)
+                .build();
+    }
+
+    /**
+     * Conversion d'un contrat expirant prochainement, avec le client et la
+     * réservation associés (les associations sont chargées dans la transaction).
+     */
+    public ContratEcheanceDTO toEcheanceDTO(Contrat contrat) {
+        Reservation reservation = contrat.getReservation();
+        Client client = reservation != null ? reservation.getClient() : null;
+
+        return ContratEcheanceDTO.builder()
+                .idContrat(contrat.getIdContrat())
+                .dateSignature(contrat.getDateSignature())
+                .montantTotal(contrat.getMontantTotal())
+                .valide(contrat.isValide())
+                .idReservation(reservation != null ? reservation.getIdReservation() : null)
+                .dateFinReservation(reservation != null ? reservation.getDateFin() : null)
+                .idClient(client != null ? client.getIdClient() : null)
+                .clientNom(client != null ? client.getNom() : null)
+                .clientPrenom(client != null ? client.getPrenom() : null)
                 .build();
     }
 

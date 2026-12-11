@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.Vehicule;
@@ -102,6 +103,34 @@ public class VehiculeServiceImpl implements IVehiculeService {
         maintenance.setVehicule(vehicule);
         maintenanceRepository.save(maintenance);
         return vehiculeMapper.toVehiculeDTO(vehicule);
+    }
+
+    /**
+     * Véhicules disponibles pour une ville, une catégorie et une période
+     * (requête JPQL B.1). Une réservation chevauche la période si
+     * dateDebut < dateFin et dateFin > dateDebut.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponseDTO> rechercherVehiculesDisponibles(
+            String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+        if (ville == null || ville.isBlank()) {
+            throw new IllegalArgumentException("La ville est obligatoire");
+        }
+        if (categorie == null) {
+            throw new IllegalArgumentException("La catégorie est obligatoire");
+        }
+        if (dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException("Les deux dates de la période sont obligatoires");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
+        }
+        return vehiculeRepository
+                .findVehiculesDisponibles(ville.trim(), categorie, dateDebut, dateFin)
+                .stream()
+                .map(vehiculeMapper::toDTO)
+                .toList();
     }
 
     private void appliquerEquipement(Vehicule vehicule, Equipement equipement) {

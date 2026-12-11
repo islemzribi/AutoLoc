@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service.impl;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.dto.AgenceResponseDTO;
+import tn.esprit.autoloc.dto.ChiffreAffairesProjection;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -55,6 +57,32 @@ public class AgenceServiceImpl implements IAgenceService {
             throw new ResourceNotFoundException("Agence", id);
         }
         agenceRepository.deleteById(id);
+    }
+
+    /**
+     * Agences possédant au moins un contrat dont le montant total dépasse le
+     * seuil fourni (requête dérivée A.3, avec Distinct).
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceResponseDTO> findAgencesContratMontantSuperieur(BigDecimal montant) {
+        if (montant == null) {
+            throw new IllegalArgumentException("Le montant est obligatoire");
+        }
+        return agenceRepository
+                .findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant)
+                .stream()
+                .map(agenceMapper::toDTO)
+                .toList();
+    }
+
+    /**
+     * Chiffre d'affaires par agence, agrégé en base (requête JPQL B.2).
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffairesProjection> chiffreAffairesParAgence() {
+        return agenceRepository.calculerChiffreAffairesParAgence();
     }
 
     private Agence findEntity(Long id) {

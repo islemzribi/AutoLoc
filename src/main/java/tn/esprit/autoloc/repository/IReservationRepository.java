@@ -20,4 +20,13 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
      * Récupère les réservations qui ne sont encore liées à aucun contrat.
      */
     List<Reservation> findAllByContratIsNull();
+
+    /**
+     * Requête dérivée (partie A.2) : réservations d'un client pour un véhicule
+     * dont la date de fin est comprise entre deux dates, triées par date de fin
+     * décroissante. Les identifiants sont des propriétés imbriquées
+     * (client.idClient, vehicule.idVehicule).
+     */
+    List<Reservation> findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin);
 }

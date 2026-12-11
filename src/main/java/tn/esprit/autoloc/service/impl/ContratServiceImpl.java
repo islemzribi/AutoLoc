@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ContratDTO;
+import tn.esprit.autoloc.dto.ContratEcheanceDTO;
 import tn.esprit.autoloc.dto.ContratRequestDTO;
 import tn.esprit.autoloc.dto.ContratResponseDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -84,6 +86,43 @@ public class ContratServiceImpl implements IContratService {
         Contrat contrat = contratMapper.toEntity(dto);
         contrat.setReservation(reservation);
         return contratMapper.toContratDTO(contratRepository.save(contrat));
+    }
+
+    /**
+     * Contrats d'un client identifié par son nom et son prénom (requête dérivée A.1).
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponseDTO> findByClientNomAndPrenom(String nom, String prenom) {
+        validerTexte("nom", nom);
+        validerTexte("prenom", prenom);
+        return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom).stream()
+                .map(contratMapper::toDTO)
+                .toList();
+    }
+
+    /**
+     * Contrats dont la date de fin de réservation tombe entre maintenant et
+     * maintenant + N heures (requête B.3). Le modèle stockant des LocalDate,
+     * les bornes sont ramenées à la journée correspondante.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratEcheanceDTO> findContratsEcheanceProche(int heures) {
+        if (heures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être strictement positif");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime limite = now.plusHours(heures);
+        return contratRepository.findByReservationDateFinBetween(now.toLocalDate(), limite.toLocalDate()).stream()
+                .map(contratMapper::toEcheanceDTO)
+                .toList();
+    }
+
+    private void validerTexte(String champ, String valeur) {
+        if (valeur == null || valeur.isBlank()) {
+            throw new IllegalArgumentException("Le " + champ + " est obligatoire");
+        }
     }
 
     private Reservation trouverReservationSansContrat() {

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service.impl;
 
 import java.util.List;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.dto.ClientRequestDTO;
 import tn.esprit.autoloc.dto.ClientResponseDTO;
+import tn.esprit.autoloc.dto.TopClientProjection;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.repository.IClientRepository;
@@ -55,6 +57,16 @@ public class ClientServiceImpl implements IClientService {
             throw new ResourceNotFoundException("Client", id);
         }
         clientRepository.deleteById(id);
+    }
+
+    /**
+     * Top 5 des clients par nombre de réservations (requête JPQL B.4).
+     * La limite est appliquée en base via PageRequest.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopClientProjection> top5ClientsParReservations() {
+        return clientRepository.findTopClientsParReservations(PageRequest.of(0, 5));
     }
 
     private Client findEntity(Long id) {
