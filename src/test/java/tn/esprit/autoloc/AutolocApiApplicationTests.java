@@ -10,6 +10,7 @@ class AutolocApiApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// Test volontairement vide : le chargement du contexte Spring suffit.
 	}
 
 }
